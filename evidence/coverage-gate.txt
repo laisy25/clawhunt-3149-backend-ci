@@ -1,0 +1,2 @@
+coverage = 97.99%  (lines 293/299)  COV_MIN = 80.00%
+::notice::覆盖率达标
