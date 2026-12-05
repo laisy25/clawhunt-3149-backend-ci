@@ -41,6 +41,25 @@ CI 变量写在 workflow `env`：`APP_ENV=ci`、`DATABASE_URL`、`REDIS_URL`、`
 安全与成本：`permissions` 只有 `contents: read`；三个第三方 action 全部固定到 40 位提交
 SHA；`concurrency` 按 ref 分组且 `cancel-in-progress: true`（同分支新提交取消旧运行）。
 
+固定的三个 action（tag → 40 位提交 SHA，实测解析自 GitHub API）：
+
+| action | tag | 固定到的提交 SHA |
+| --- | --- | --- |
+| `actions/checkout` | v4.2.2 | `11bd71901bbe5b1630ceea73d27597364c9af683` |
+| `actions/setup-python` | v5.6.0 | `a26af69be951a213d495a4c3e4e4022e16d87065` |
+| `actions/upload-artifact` | v4.6.0 | `65c4c4a1ddee5b72f698fdd19549f0f0fb45cf08` |
+
+权限与并发片段：
+
+```yaml
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+```
+
 ## 三、本地复跑
 
 ```bash
