@@ -1,0 +1,53 @@
+工单 3149 · 后端 CI 流水线 · 本机等价验证记录
+生成时间：2026-12-05 11:09:18 中国标准时间
+
+== 环境 ==
+Python 3.14.0（本机）/ 目标运行时 Python 3.11（CI 与 requirements 一致）
+PostgreSQL 16.9（_pg/ext/pgsql/bin，本机实例 127.0.0.1:55432）
+本机无 Docker、无 Redis 服务：pgvector / redis / ready 三条真服务用例按设计跳过；
+这三条的权威验证在 GitHub Actions 的 pgvector/pgvector:pg16 + redis:7 服务容器里。
+
+== 1. Alembic 迁移（真库 16.9）==
+命令：python -m alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> 0001, 0001 初始 schema：会员 / 空间 / 审计。
+
+== 2. ruff check ==
+命令：python -m ruff check .
+All checks passed!
+
+== 3. ruff format --check ==
+命令：python -m ruff format --check .
+23 files already formatted
+
+== 4. pytest（参数与 CI 相同，只去掉 -q 以便看清汇总行）==
+命令：python -m pytest --cov=app --cov-report=xml --junitxml=report.xml
+tests\test_config_cache.py ..........                                    [ 68%]
+tests\test_coverage_gate.py ..........                                   [ 83%]
+tests\test_health.py ........                                            [ 95%]
+tests\test_spaces.py ...                                                 [100%]
+============================== warnings summary ===============================
+..\..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3149\backend\report.xml -
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.14.0-final-0 _______________
+Coverage XML written to file coverage.xml
+================== 63 passed, 3 skipped, 1 warning in 1.22s ===================
+
+汇总行：63 passed, 3 skipped, 1 warning in 1.22s
+
+== 5. 覆盖率门禁 ==
+命令：python scripts/check_coverage.py coverage.xml（COV_MIN=80）
+coverage = 97.99%  (lines 293/299)  COV_MIN = 80.00%
+::notice::覆盖率达标
+门禁退出码：0（0 = 达标）
+
+== 6. 跳过项说明 ==
+test_pgvector_extension_available_in_ci_image —— 本机 PG 未装 vector 扩展
+test_redis_service_reachable —— 本机无 Redis 服务
+test_ready_endpoint_with_real_dependencies —— 同上
+三条在 CI 里因 EXPECT_PGVECTOR=1 / EXPECT_REDIS=1 而真实执行。
