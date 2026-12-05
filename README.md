@@ -67,7 +67,17 @@ python scripts/check_coverage.py coverage.xml
 
 ## 四、CI 运行记录
 
-<!-- CI-RUNS -->
+仓库：<https://github.com/laisy25/clawhunt-3149-backend-ci>（public，可匿名查看全部运行与日志）
+
+| 场景 | 运行 | lint | test |
+| --- | --- | --- | --- |
+| PR #1 正常代码（验收 1） | [run 47471751348](https://github.com/laisy25/clawhunt-3149-backend-ci/actions/runs/47471751348) | success | success（CI 内 66 passed，覆盖率 97.99%） |
+| 合并后 main 推送 | [run 47471911370](https://github.com/laisy25/clawhunt-3149-backend-ci/actions/runs/47471911370) | success | success |
+| PR #2 故意 ruff 违规（验收 2） | [run 47471983593](https://github.com/laisy25/clawhunt-3149-backend-ci/actions/runs/47471983593) | **failure**（`ruff check`：Found 4 errors） | success |
+| PR #3 故意降低覆盖率（验收 3） | [run 47472121863](https://github.com/laisy25/clawhunt-3149-backend-ci/actions/runs/47472121863) | success | **failure**（`Coverage gate (COV_MIN)`：70.94% < 80%） |
+
+两次故意失败的 PR 不合并，只作证据保留；逐条运行细节（作业、失败步骤、artifact 到期时间）见
+`evidence/ci-runs.md`。
 
 ## 五、接入真实项目要改的地方
 
