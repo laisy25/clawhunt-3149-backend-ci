@@ -1,0 +1,2 @@
+coverage = 97.99%  (lines 293/299)  COV_MIN = 99.00%
+::error::覆盖率 97.99% 低于 COV_MIN 99.00%

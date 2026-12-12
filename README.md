@@ -16,7 +16,7 @@ backend/
     api/health.py  api/members.py  api/spaces.py
   alembic/versions/0001_initial_schema.py   # 一条迁移：vector 扩展条件启用 + 三张表
   scripts/check_coverage.py        # 覆盖率门禁，低于 COV_MIN 退 1
-  tests/                           # 63 条用例，其中 16 条直接断言 workflow 契约
+  tests/                           # 66 条用例（本机 63 passed / 3 条需真服务跳过），15 条断言 workflow 契约
   requirements.txt requirements-dev.txt pyproject.toml alembic.ini
 evidence/                          # 本机等价验证记录与三条 CI 运行记录
 ```
@@ -81,8 +81,10 @@ python scripts/check_coverage.py coverage.xml
 没有 Redis 时缓存相关用例用 `fakeredis` 跑，`EXPECT_REDIS` / `EXPECT_PGVECTOR` 未设置时
 三条真服务用例自动跳过——它们只在 CI 的服务容器里执行。
 
-本机实测（PostgreSQL 16.9 真库，Windows）：`63 passed, 3 skipped`，行覆盖率 97.99%，
-`ruff check` 与 `ruff format --check` 均通过。逐条输出见 `evidence/tests.txt`。
+本机实测（PG 16 真库，Windows）：`63 passed, 3 skipped`，行覆盖率 97.99%，
+`ruff check` 与 `ruff format --check` 均通过。门禁的两种结果也在本机跑过：`COV_MIN=80` 退 0（
+`evidence/coverage-gate.txt`）、`COV_MIN=99` 退 1（`evidence/coverage-gate-trip.txt`）。
+逐条输出见 `evidence/tests.txt`。
 
 ## 四、CI 运行记录
 
